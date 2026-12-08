@@ -110,7 +110,8 @@ func (g Generator) markerPreviewVideo(input string, options sceneMarkerOptions) 
 				videoCodec = *hwCodec
 				videoFilter = g.Encoder.HWVideoFilter(*hwCodec, markerPreviewWidth)
 				videoArgs = ffmpeg.Args{}.VideoFilter(videoFilter)
-				videoArgs = append(videoArgs, ffmpeg.CodecInit(*hwCodec)...)
+				videoArgs = append(videoArgs, ffmpeg.CodecPreviewInit(*hwCodec)...)
+				videoArgs = append(videoArgs, "-movflags", "+faststart")
 				inputArgs = append(g.Encoder.HWInputArgs(*hwCodec), inputArgs...)
 			}
 		}
@@ -122,7 +123,8 @@ func (g Generator) markerPreviewVideo(input string, options sceneMarkerOptions) 
 			VideoCodec: videoCodec,
 			VideoArgs:  videoArgs,
 
-			ExtraInputArgs: inputArgs,
+			ExtraInputArgs:  inputArgs,
+			ExtraOutputArgs: g.FFMpegConfig.GetTranscodeOutputArgs(),
 		}
 
 		if options.Audio {

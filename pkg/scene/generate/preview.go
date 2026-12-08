@@ -203,7 +203,7 @@ func (g Generator) previewVideoChunk(lockCtx *fsutil.LockContext, fn string, opt
 			videoCodec = *hwCodec
 			videoFilter = g.Encoder.HWVideoFilter(*hwCodec, scenePreviewWidth)
 			videoArgs = ffmpeg.Args{}.VideoFilter(videoFilter)
-			videoArgs = append(videoArgs, ffmpeg.CodecInit(*hwCodec)...)
+			videoArgs = append(videoArgs, ffmpeg.CodecPreviewInit(*hwCodec)...)
 			inputArgs = append(g.Encoder.HWInputArgs(*hwCodec), inputArgs...)
 		}
 	}

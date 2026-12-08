@@ -350,9 +350,13 @@ func (s *runningStream) makeStreamArgs(sm *StreamManager, segment int) Args {
 
 	videoFilter := sm.encoder.hwMaxResFilter(codec, s.vf, s.maxTranscodeSize, fullhw)
 
-	args = append(args, s.streamType.Args(codec, segment, videoFilter, videoOnly, s.outputDir)...)
-
+	streamArgs := s.streamType.Args(codec, segment, videoFilter, videoOnly, s.outputDir)
+	// the output file is the last argument (the manifest for HLS, the chunk
+	// pattern for DASH) and ffmpeg ignores options placed after it: extra
+	// output arguments go in front of it
+	args = append(args, streamArgs[:len(streamArgs)-1]...)
 	args = append(args, extraOutputArgs...)
+	args = append(args, streamArgs[len(streamArgs)-1])
 
 	return args
 }

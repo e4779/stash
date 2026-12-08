@@ -92,6 +92,19 @@ func CodecInit(codec VideoCodec) (args Args) {
 	return args
 }
 
+// CodecPreviewInit returns the arguments of CodecInit turned into ones fit for
+// a generated preview: same codec and settings, a constant quality that keeps
+// a 20 s preview at about a megabyte instead of ten. Only NVENC is changed;
+// the other codecs keep the arguments of CodecInit.
+func CodecPreviewInit(codec VideoCodec) (args Args) {
+	args = CodecInit(codec)
+	switch codec {
+	case VideoCodecN264H, VideoCodecN264:
+		args = append(args, "-cq", "30")
+	}
+	return args
+}
+
 var (
 	StreamTypeMP4 = StreamFormat{
 		MimeType: MimeMp4Video,

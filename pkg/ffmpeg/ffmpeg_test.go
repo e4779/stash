@@ -1,7 +1,10 @@
 // Package ffmpeg provides a wrapper around the ffmpeg and ffprobe executables.
 package ffmpeg
 
-import "testing"
+import (
+	"reflect"
+	"testing"
+)
 
 func TestFFMpegVersion_GreaterThan(t *testing.T) {
 	tests := []struct {
@@ -69,6 +72,25 @@ func TestFFMpegVersion_GreaterThan(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			if got := tt.this.Gteq(tt.other); got != tt.want {
 				t.Errorf("FFMpegVersion.GreaterThan() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestCodecPreviewInit(t *testing.T) {
+	tests := []struct {
+		name  string
+		codec VideoCodec
+		extra Args
+	}{
+		{"nvenc h264 gets cq 30", VideoCodecN264H, Args{"-cq", "30"}},
+		{"software codec unchanged", VideoCodecLibX264, nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			want := append(CodecInit(tt.codec), tt.extra...)
+			if got := CodecPreviewInit(tt.codec); !reflect.DeepEqual(got, want) {
+				t.Errorf("CodecPreviewInit() = %v, want %v", got, want)
 			}
 		})
 	}
